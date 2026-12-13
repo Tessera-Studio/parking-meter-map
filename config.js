@@ -27,5 +27,5 @@ window.PMM_CONFIG = {
   admobTesting: false,
   feedbackUrl: 'https://script.google.com/macros/s/AKfycbzX8HPeJtnXykQuMyKskc4gQP4o1duKhzvC_w1mdzAZ_28lMdyp5n5MqjjZfCTGonxn/exec',
   appVersion: '1.0.1',
-  googleMapsKey: '',
+  googleMapsKey: 'AIzaSyDdokFeL38fgHym1KLNPNviGCST_9-p8ug',
 };
