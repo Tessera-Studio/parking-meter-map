@@ -57,6 +57,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 
 .app{position:relative;height:100%;overflow:hidden;overflow:clip}
 #map{position:absolute;inset:0;background:var(--ground)}
+/* Google マップ（iPhone のアプリ・gmap.js）：ネイティブの地図をこの要素の場所に描く */
+#gmap{position:absolute;inset:0;display:block}
+#gmap[hidden]{display:none}
+body.gmap #map{display:none}
 .leaflet-container{font-family:var(--f-body)}
 .leaflet-control-attribution{font-size:10px}
 

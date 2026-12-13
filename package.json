@@ -7,19 +7,22 @@
     "build": "node scripts/build-www.mjs",
     "sync": "npm run build && npx cap sync",
     "ios": "npm run sync && npx cap open ios",
-    "android": "npm run sync && npx cap open android"
+    "android": "npm run sync && npx cap open android",
+    "vendor:gmaps": "esbuild scripts/google-maps-entry.js --bundle --format=iife --minify --target=es2020 --outfile=vendor/google-maps.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.2.1",
     "@capacitor/android": "^8.5.3",
     "@capacitor/app-launcher": "^8.0.1",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/google-maps": "8.0.1",
     "@capacitor/ios": "^8.5.3",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/splash-screen": "^8.0.2",
     "@capgo/native-purchases": "^8.9.6"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.3"
+    "@capacitor/cli": "^8.5.3",
+    "esbuild": "0.24.2"
   }
 }

@@ -11,6 +11,8 @@
    feedbackUrl：ご意見・不具合のフォームの送り先（Google スプレッドシートに付けた Apps Script の Web アプリの URL。docs/feedback.md）。
                空のあいだは、送るボタンでメールアプリを開く（support@tesseras.jp あて）。
    appVersion：フォームに付けて送るアプリの版（Xcode の MARKETING_VERSION と合わせる）。
+   googleMapsKey：Google マップ（試作。docs/google-maps.md）の iOS 用 API キー。入れると iPhone のアプリの地図が Google マップになる。
+                  空のあいだは、これまでの地図のまま。キーは Google Cloud で「iOS アプリ」（バンドル ID）に限定する。
    ※ AdMob のアプリ ID は ios/App/App/Info.plist の GADApplicationIdentifier（本番）。 */
 window.PMM_CONFIG = {
   proEnabled: true,
@@ -25,4 +27,5 @@ window.PMM_CONFIG = {
   admobTesting: false,
   feedbackUrl: 'https://script.google.com/macros/s/AKfycbzX8HPeJtnXykQuMyKskc4gQP4o1duKhzvC_w1mdzAZ_28lMdyp5n5MqjjZfCTGonxn/exec',
   appVersion: '1.0.1',
+  googleMapsKey: '',
 };

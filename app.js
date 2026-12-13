@@ -140,7 +140,7 @@ function setTiles() {
   $('#map').style.background = '#F2F1EE';
 }
 // いまの下地の出典（「？」のメニューに出す。地図の上には出さない）
-const mapCredit = () => (tiles instanceof L.TileLayer ? GSI_PALE.attr : Basemap.ATTR);
+const mapCredit = () => (GMap.on ? 'Google' : tiles instanceof L.TileLayer ? GSI_PALE.attr : Basemap.ATTR);
 // ベクトル地図が1枚も読めないうちに失敗したら（または8秒たっても読めなければ）、画像の地図に切り替える
 function watchVector(t) {
   const gl = t.getMaplibreMap();
@@ -165,6 +165,7 @@ function region() {
 }
 // 地図の中心から、見えている範囲の中心までのずれ
 function offset() {
+  if (GMap.on) return L.point(0, 0); // Google マップは見えている範囲を padding にしているので、ずれはない（gmap.js）
   const r = region();
   return L.point(window.innerWidth / 2 - (r.l + r.r) / 2, window.innerHeight / 2 - (r.t + r.b) / 2);
 }
@@ -189,11 +190,16 @@ function initMap() {
   startHere = fresh ? here.c : null;
   const start = fresh ? { c: here.c, z: 16 } : load('pmm-last', null) || { c: GINZA, z: 16 };
   // 出典は地図の上に出さず、右上の「？」のメニューにまとめる（カードと重ならないように）
-  map = L.map('map', { center: start.c, zoom: start.z, zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 21, preferCanvas: true });
-  L.control.zoom({ position: 'bottomright' }).addTo(map);
-  setTiles();
-  layer = L.layerGroup().addTo(map);
-  marks = L.layerGroup().addTo(map); // 行き先の印と円
+  if (GMap.on) {
+    // iPhone のアプリで Google マップのキーがあるとき（gmap.js）。線・印は gmap.js が描く
+    map = GMap.create($('#gmap'), start.c, start.z, { region, pick: id => { const z = byId && byId.get(id); if (z) pickOnMap(z); } });
+  } else {
+    map = L.map('map', { center: start.c, zoom: start.z, zoomControl: false, attributionControl: false, minZoom: 6, maxZoom: 21, preferCanvas: true });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    setTiles();
+    layer = L.layerGroup().addTo(map);
+    marks = L.layerGroup().addTo(map); // 行き先の印と円
+  }
   map.on('dragstart', () => { state.moved = true; quiet = false; });
   map.on('moveend', () => {
     if (quiet || state.detail || state.dest) { quiet = false; draw(); } else renderCards();
@@ -212,7 +218,6 @@ const colors = () => {
 // 線はいつも出す。Pマークは選んだ区間と、DETAIL_ZOOM まで寄った地図だけ。地図の上に時刻の札は出さない
 function draw() {
   if (!zones.length) return;
-  layer.clearLayers();
   const col = colors();
   const t = when();
   const zoom = map.getZoom();
@@ -227,6 +232,8 @@ function draw() {
     items.push({ z, a, sel, rank: sel ? 3 : a === 'ok' ? 2 : a === 'no' ? 1 : 0 });
   });
   items.sort((p, q) => p.rank - q.rank);
+  if (GMap.on) { GMap.drawZones(items, { small, allP, col }); return; }
+  layer.clearLayers();
 
   items.forEach(({ z, a, sel, rank }) => {
     const ok = a === 'ok';
@@ -763,6 +770,7 @@ function checkCar() {
 // タイマーが動いているあいだは、ボタンに印を付け、車の場所に印を出す
 function showTimerState() {
   updateTimerBtn();
+  if (GMap.on) { GMap.setCar(timer ? timer.carLatLng : null); return; }
   if (carMark) { map.removeLayer(carMark); carMark = null; }
   if (timer) {
     carMark = L.marker(timer.carLatLng, {
@@ -923,8 +931,9 @@ function destUi() {
   $('#qclear').hidden = !on;
 }
 function drawDest() {
-  marks.clearLayers();
   const d = state.dest;
+  if (GMap.on) { GMap.setDest(d, DEST_R, colors().ink); return; }
+  marks.clearLayers();
   if (!d) return;
   const ink = colors().ink;
   L.circle([d.lat, d.lng], { radius: DEST_R, color: ink, weight: 2, opacity: .7, dashArray: '6 8', fill: true, fillColor: ink, fillOpacity: .04, interactive: false }).addTo(marks);
@@ -958,6 +967,7 @@ const PREF_ZOOM = 14;
 /* ---------- 現在地 ---------- */
 function showHere(p) {
   state.here = [p.coords.latitude, p.coords.longitude];
+  if (GMap.on) return; // Google マップは地図の青い点で現在地を出す
   if (hereMark) hereMark.setLatLng(state.here);
   else {
     hereMark = L.marker(state.here, {
