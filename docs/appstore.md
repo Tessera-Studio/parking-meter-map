@@ -115,6 +115,23 @@ Non-consumable purchase that unlocks the parking timer, favorites, and removes a
 To find it: tap the timer button or the star button at the bottom right of the map. The purchase sheet opens with the price (¥980) and the purchase button. "Restore purchases" is in the same sheet and in Help (ⓘ at the top right).
 ```
 
+### オファーコード（知人のテスト用・お礼に配る）
+
+App 内課金のプロモーションコードは、2026年3月26日から新しく作れなくなった。代わりに**オファーコード**（非消耗型にも使える）を使う。
+
+1. App Store Connect →「アプリ」→ メーターマップ →「App 内課金」→「プレミアム」→「オファーコード」→「オファーを作成」。
+2. 参照名（例「テスト協力のお礼 2026-12」）、対象の地域（日本だけでよい）、価格は**無料**、使える人（新しいお客さまだけ、など）を選ぶ。
+3. コードを作る：
+   - **ワンタイムコード**：1人1つ。数と期限を決めると、CSV でまとめてダウンロードできる。知人に1つずつ渡すときはこちら。
+   - **カスタムコード**：「METERMAP-TEST」のような同じ文字列を、決めた回数まで何人でも使える。
+4. 渡し方：コードと次の案内を送る。
+   - アプリの「コードを使う」（次のバージョンから。有料プランのシートと ⓘ のメニュー）、または
+   - App Store アプリ → 右上のアカウント →「ギフトカードまたはコードを使う」→ コードを入れる、または
+   - リンク `https://apps.apple.com/redeem?ctx=offercodes&id=6824193037&code=コード`
+   使ったあとアプリを開くとプレミアムになる（1.0.1 のままでも、起動時に確かめる）。
+- 自分の Apple ID で使ってもよい（開発者本人もコードでプレミアムにできる）。
+- 開発者フォーラムに、非消耗型のオファーコードが「このプロモーションオファーは利用できません」で使えないという報告がある（2026年）。まず1つを自分で試し、出たら Apple のデベロッパサポートに問い合わせる。
+
 ## 4. 審査の情報（App Review に伝えること）
 
 - サインイン：不要（アカウントの仕組みはありません）。App Store Connect の「サインインが必要です」は**チェックを外す**（入れたままだと、審査でログイン情報を求められて止まる）

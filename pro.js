@@ -289,39 +289,34 @@
       title: 'いつもの駐車を<br>すぐ呼び出せる',
       lead: 'よく使う駐車区間や行き先を保存して、<br>次からはすぐに探せます。',
       feats: [
-        [STAR, 'お気に入りに保存', '区間は詳細の☆で保存。右下の★から、次からすぐに呼び出せます。'],
-        [PI.search, '今使えるかすぐ分かる', '保存した区間が、いま使えるか、何時まで使えるかを一覧で確認できます。'],
-        [PI.list, '行き先も保存', '駅名や地名で探したら、カードの上の札の☆で保存。職場・自宅など最大10件まで。'],
+        [STAR, 'お気に入りに保存', '詳細の☆で保存、右下の★からすぐ呼び出せます'],
+        [PI.search, '今使えるかすぐ分かる', '何時まで使えるかを一覧で確認できます'],
+        [PI.list, '行き先も保存', '職場・自宅など、よく行く場所を10件まで'],
       ],
-      chips: ['fav', 'timer', 'ads'],
     },
     timer: {
       title: '駐車時間を<br>もう気にしない',
       lead: '残り時間を表示し、終了10分前に<br>お知らせします。',
       feats: [
-        [I.clock, '残り時間がひと目で分かる', '駐車した時間から、最大時間までの残り時間を表示します。'],
-        [PI.bell, '終了10分前にお知らせ', '画面を閉じていても通知でお知らせし、戻り遅れを防ぎます。'],
-        [I.car, '車の場所にもすぐ戻れる', '停めた場所を記録しておき、タップひとつで地図から確認できます。'],
+        [I.clock, '残り時間がひと目で分かる', '右下のボタンに「あと25分」と表示します'],
+        [PI.bell, '終了10分前にお知らせ', '画面を閉じていても通知で知らせます'],
+        [I.car, '車の場所にすぐ戻れる', '停めた場所を地図で確認できます'],
       ],
-      chips: ['timer', 'fav', 'ads'],
     },
     pro: {
       title: '駐車を、<br>もっとラクに。',
       lead: '探す・停める・戻るまで、<br>路上パーキングを快適に。',
       feats: [
-        [I.clock, '駐車時間を忘れない', '残り時間を表示。終了10分前にお知らせして、戻り遅れを防ぎます。'],
-        [STAR, 'いつもの駐車をすぐ探せる', 'よく使う区間や行き先を保存し、今使えるかも一覧で確認できます。'],
-        [PI.ban, '広告なしで、見やすく', '地図・詳細・タイマーの広告を非表示にして、快適にご利用いただけます。'],
+        [I.clock, '駐車時間を忘れない', '残り時間を表示し、終了10分前にお知らせ'],
+        [STAR, 'いつもの駐車をすぐ探せる', 'よく使う区間と行き先を保存できます'],
+        [PI.ban, '広告なしで、見やすく', '地図・詳細・タイマーの広告が消えます'],
       ],
-      chips: ['timer', 'fav', 'ads'],
-      cur: 'ads',
     },
   });
-  const CHIP = { timer: 'タイマー', fav: 'お気に入り', ads: '広告なし' };
   // 値段の表示：ストアの表示（「¥980」）を使い、取れないときは「980円」を「¥980」の形に
   const priceLabel = () => String(P.PRICE).replace(/^([\d,]+)円$/, '¥$1');
   function proSheet(kind) {
-    const u = UPSELL()[kind], cur = u.cur || kind, price = priceLabel();
+    const u = UPSELL()[kind], price = priceLabel();
     openSheet(`
       <div class="uhero">
         <button class="uclose" type="button" data-cancel aria-label="閉じる">${PI.x}</button>
@@ -335,14 +330,14 @@
       <ul class="ufeat">${u.feats.map(([ic, b, t]) => `<li><i aria-hidden="true">${ic}</i><div><b>${b}</b><span>${t}</span></div></li>`).join('')}</ul>
       <div class="uprice">
         <p><b>${price}</b><span>買い切り・月額なし</span></p>
-        <ul aria-label="プレミアムに含まれるもの">${u.chips.map(k => `<li${k === cur ? ' class="cur"' : ''}>${I.check}${CHIP[k]}</li>`).join('')}</ul>
+        <small>タイマー・お気に入り・広告なしが、すべて使えます。地図と時間の表示は、これまでどおり無料です</small>
       </div>
       <button class="btn brand big" type="button" data-buy>${price}で使い始める</button>
-      <p class="bnote">地図と時間の表示は、これまでどおり無料です</p>
-      <button class="blink" type="button" data-restore>購入済みの方はこちら（復元）</button>
+      <p class="ulinks"><button type="button" data-restore>購入を復元</button><button type="button" data-redeem>コードを使う</button></p>
       ${legalLinks()}`);
     $('#buySheet').classList.add('prosheet');
-    $('#buySheet [data-buy]').focus({ preventScroll: true });
+    // シートに焦点を移す（購入ボタンに移すと、開いたとたんに枠が出て押されたように見える）
+    $('#buySheet').focus({ preventScroll: true });
   }
 
   P.openBuy = function () {
@@ -391,6 +386,18 @@
     finally { busy = false; }
   }
 
+  // オファーコード（知人に配る無料のコードなど）：App Store のコード入力画面を出す。
+  // 使えたら transactionUpdated が届き、refreshOwned でプレミアムになる。App Store アプリの「ギフトカードまたはコードを使う」で使っても同じ
+  async function redeem() {
+    if (!CFG.proEnabled) return P.toast(READY);
+    if (!store) return P.toast('コードは iPhone のアプリから使えます');
+    try {
+      await store.presentOfferCodeRedeemSheet();
+      await refreshOwned();
+      if (P.on) { P.closeSheet(); P.toast('プレミアムになりました'); }
+    } catch (e) { P.toast('コードの画面を開けませんでした。App Store アプリの「ギフトカードまたはコードを使う」からもお使いいただけます', { ms: 6000 }); }
+  }
+
   function onSheetClick(e) {
     if (e.target === $('#buyScrim')) return P.closeSheet();
     const b = e.target.closest('button');
@@ -398,6 +405,7 @@
     if (b.hasAttribute('data-cancel')) P.closeSheet();
     else if (b.hasAttribute('data-buy')) checkout();
     else if (b.hasAttribute('data-restore')) restore();
+    else if (b.hasAttribute('data-redeem')) redeem();
     else if (b.hasAttribute('data-gopro')) P.openBuy();
     else if (b.hasAttribute('data-feedback')) P.openFeedback();
     else if (b.hasAttribute('data-fbsend')) sendFeedback();
@@ -497,6 +505,7 @@
       <h2 id="buyTitle">ヘルプ</h2>
       ${proRow}
       ${P.shown ? '<button class="arow btnrow" type="button" data-restore><b>購入の復元</b></button>' : ''}
+      ${P.shown && !P.on ? '<button class="arow btnrow" type="button" data-redeem><b>コードを使う</b><small>プレミアムのコードをお持ちの方</small></button>' : ''}
       <button class="arow btnrow" type="button" data-feedback><b>ご意見・不具合を送る</b><small>使いにくいところ、区間の情報の誤りなど</small></button>
       <h3>よくある質問</h3>
       <div class="faq">${(P.shown ? [['プレミアムでは何ができますか？', `タイマーとお気に入りが使えるようになり、広告も出なくなります。${priceLabel()}の買い切りです。地図と時間の表示は、これまでどおり無料です。`], ...P.FAQ] : P.FAQ).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
