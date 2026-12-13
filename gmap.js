@@ -171,7 +171,9 @@
     }
   }
   const keyOf = (it, o) => `${it.a}|${it.sel ? 1 : 0}|${o.small ? 1 : 0}|${it.sel || o.allP ? 1 : 0}`;
-  // app.js の Leaflet の線と同じ太さ・色・重なり順。ネイティブの線は破線にできないので、時間不明は薄くする
+  // 線の見え方。Google マップは下地の情報が多いので、Leaflet の地図より強弱をはっきりさせる：
+  // 緑（使える）は白い縁を付けて太く。赤（時間外）・グレー（時間不明）は細く・半透明にして、緑より目立たせない。
+  // ネイティブの線は破線にできないので、時間不明は赤よりさらに細く薄く
   function linesOf({ z, a, sel, rank }, o) {
     const c = a === 'ok' ? o.col.ok : a === 'no' ? o.col.no : o.col.off;
     const out = [];
@@ -180,8 +182,9 @@
       const path = l.map(([lat, lng]) => ({ lat, lng }));
       const line = (color, w, k, op = 1) => out.push({ path, strokeColor: color, strokeWeight: w, strokeOpacity: op, zIndex: rank * 10 + k, clickable: true, tag: z.id });
       if (sel) { line(o.col.edge, 12, 1); line(o.col.pick, 8, 2); }
-      else if (a === 'ok') { if (!o.small) line('#FFFFFF', 10, 1); line(c, o.small ? 4 : 6, 2); }
-      else line(c, o.small ? 2 : 4, 2, a === 'unk' ? .75 : 1);
+      else if (a === 'ok') { line('#FFFFFF', o.small ? 7 : 11, 1); line(c, o.small ? 4 : 7, 2); }
+      else if (a === 'no') line(c, o.small ? 1.5 : 3, 2, .55);
+      else line(c, o.small ? 1.5 : 2.5, 2, .6);
       // 細い線でも押しやすいよう、見えない太い線を重ねる
       line(c, 18, 0, .01);
     });
