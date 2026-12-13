@@ -59,3 +59,9 @@ npm run ios        # www/ を作り、ios/ に写し、Xcode を開く
 - Android はまだ（キーを `AndroidManifest.xml` に入れる作業が要る）。
 - 場所の検索（Places API）はまだ。地図を Google にしたあと、別に入れる（料金がかかる。月の無料分を超えたら1,000回ごとに数ドル〜30ドル程度）。
 - 公開する前に：「？」のメニューの地図の出典、プライバシーポリシー、App Store の「App のプライバシー」を Google マップに合わせて直す。
+
+## 6. 試した結果（2026-12-13、実機）
+
+- 地図が Google マップで出た。区間の線・選んだ区間のPマーク・カードの上の Google のロゴの位置は、ねらいどおり。
+- 地名が英語（Shibuya など）で出た。アプリが英語のアプリとして登録されていたため（Info.plist の `CFBundleDevelopmentRegion` が `en`）。
+  日本語（`ja`、`CFBundleLocalizations` も `ja`）に直した。iPhone が出す画面（位置情報の許可・購入の確認など）も日本語になる。
